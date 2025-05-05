@@ -1,0 +1,119 @@
+<div class="container mt-4">
+  <h1>Export Details</h1>
+  
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="card-title mb-0">
+        Export #<%= @export.id %> - <%= @export.book.title %>
+      </h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <p><strong>Book:</strong> <%= link_to @export.book.title, book_path(@export.book) %></p>
+          <p><strong>Format:</strong> <span class="badge bg-secondary"><%= @export.format.upcase %></span></p>
+          <p><strong>Status:</strong> 
+            <% case @export.status %>
+            <% when 'pending' %>
+              <span class="badge bg-warning">Pending</span>
+            <% when 'processing' %>
+              <span class="badge bg-primary">Processing</span>
+            <% when 'completed' %>
+              <span class="badge bg-success">Completed</span>
+            <% when 'failed' %>
+              <span class="badge bg-danger">Failed</span>
+            <% end %>
+          </p>
+          <p><strong>Created:</strong> <%= @export.created_at.strftime('%b %d, %Y %H:%M') %></p>
+          
+          <% if @export.started_at.present? %>
+            <p><strong>Started:</strong> <%= @export.started_at.strftime('%b %d, %Y %H:%M') %></p>
+          <% end %>
+          
+          <% if @export.completed_at.present? %>
+            <p><strong>Completed:</strong> <%= @export.completed_at.strftime('%b %d, %Y %H:%M') %></p>
+          <% end %>
+          
+          <% if @export.duration %>
+            <p><strong>Duration:</strong> <%= distance_of_time_in_words(@export.duration) %></p>
+          <% end %>
+        </div>
+        
+        <div class="col-md-6">
+          <% if @export.export_template %>
+            <p><strong>Template:</strong> <%= @export.export_template.name %></p>
+          <% end %>
+          
+          <% if @export.settings.present? %>
+            <p><strong>Settings:</strong></p>
+            <ul>
+              <% @export.settings.each do |key, value| %>
+                <li><strong><%= key.humanize %>:</strong> <%= value.to_s.humanize %></li>
+              <% end %>
+            </ul>
+          <% end %>
+          
+          <% if @export.error_message.present? %>
+            <div class="alert alert-danger">
+              <strong>Error:</strong> <%= @export.error_message %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+      
+      <div class="mt-3">
+        <h5>Progress</h5>
+        <div class="progress" style="height: 25px;">
+          <div class="progress-bar <%= @export.failed? ? 'bg-danger' : '' %>" 
+               role="progressbar" 
+               style="width: <%= @export.progress_percentage %>%;" 
+               aria-valuenow="<%= @export.progress_percentage %>" 
+               aria-valuemin="0" 
+               aria-valuemax="100">
+            <%= @export.progress_percentage %>%
+          </div>
+        </div>
+      </div>
+      
+      <% if @export.pending? || @export.processing? %>
+        <div class="mt-3">
+          <p class="text-info">
+            <i class="bi bi-info-circle"></i>
+            This page will automatically refresh to show the latest status.
+          </p>
+        </div>
+        
+        <script>
+          // Auto-refresh the page every 5 seconds if the export is still in progress
+          setTimeout(function() {
+            window.location.reload();
+          }, 5000);
+        </script>
+      <% end %>
+    </div>
+    <div class="card-footer">
+      <div class="btn-group">
+        <% if @export.completed? && @export.file_exists? %>
+          <%= link_to download_export_path(@export), class: 'btn btn-success' do %>
+            <i class="bi bi-download"></i> Download
+          <% end %>
+        <% end %>
+        
+        <%= link_to export_path(@export), 
+                    method: :delete, 
+                    data: { confirm: 'Are you sure you want to delete this export?' }, 
+                    class: 'btn btn-danger' do %>
+          <i class="bi bi-trash"></i> Delete
+        <% end %>
+        
+        <%= link_to exports_path, class: 'btn btn-secondary' do %>
+          <i class="bi bi-arrow-left"></i> Back to Exports
+        <% end %>
+        
+        <%= link_to new_book_export_path(@export.book), class: 'btn btn-primary' do %>
+          <i class="bi bi-plus"></i> New Export
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

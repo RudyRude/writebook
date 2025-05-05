@@ -1,0 +1,98 @@
+<div class="max-w-5xl mx-auto" data-controller="collaboration" data-collaboration-book-id-value="<%= @book.id %>">
+  <!-- Collaboration status and notification elements -->
+  <div class="fixed bottom-4 right-4 z-50">
+    <div data-collaboration-target="notification" class="hidden bg-indigo-600 text-white px-4 py-2 rounded-md shadow-lg mb-2"></div>
+    <div class="text-xs text-gray-500 flex items-center justify-end">
+      <span>Collaboration: </span>
+      <span data-collaboration-target="status" class="ml-1 text-yellow-500">Connecting...</span>
+    </div>
+  </div>
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <div class="flex items-center">
+        <%= link_to book_path(@book), class: "text-indigo-600 hover:text-indigo-800 mr-2" do %>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+          </svg>
+        <% end %>
+        <h1 class="text-2xl font-bold text-indigo-700"><%= @chapter.title %></h1>
+      </div>
+      <p class="text-gray-500">
+        Chapter <%= @chapter.position %> of <%= link_to @book.title, book_path(@book), class: "text-indigo-600 hover:underline" %>
+      </p>
+    </div>
+    
+    <div class="flex space-x-2">
+      <% if @book.role_for(current_user) == :editor || @book.owner_id == current_user.id %>
+        <%= link_to "Edit", edit_book_chapter_path(@book, @chapter), class: "bg-indigo-600 text-white px-3 py-1 rounded-md hover:bg-indigo-700" %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+    <div class="md:col-span-1">
+      <div class="bg-white shadow-md rounded-lg p-4 sticky top-4">
+        <h2 class="text-lg font-semibold text-gray-700 mb-4">Chapters</h2>
+        
+        <% if @chapters.present? %>
+          <ul class="divide-y">
+            <% @chapters.each do |chapter| %>
+              <li class="py-2 <%= chapter.id == @chapter.id ? 'bg-indigo-50 -mx-4 px-4' : '' %>">
+                <%= link_to book_chapter_path(@book, chapter), class: "text-indigo-600 hover:underline block" do %>
+                  <span class="text-gray-500 mr-1"><%= chapter.position %>.</span>
+                  <%= chapter.title %>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="text-gray-500 text-sm">No chapters yet.</p>
+        <% end %>
+        
+        <% if @book.role_for(current_user) == :editor || @book.owner_id == current_user.id %>
+          <div class="mt-4">
+            <%= link_to "Add Chapter", new_book_chapter_path(@book), class: "text-indigo-600 hover:underline text-sm" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    
+    <div class="md:col-span-3">
+      <div class="bg-white shadow-md rounded-lg p-6">
+        <div class="prose max-w-none">
+          <%= @rendered_content.html_safe %>
+        </div>
+      </div>
+      
+      <div class="flex justify-between mt-6">
+        <% prev_chapter = @chapters.select { |c| c.position < @chapter.position }.last %>
+        <% next_chapter = @chapters.select { |c| c.position > @chapter.position }.first %>
+        
+        <div>
+          <% if prev_chapter %>
+            <%= link_to book_chapter_path(@book, prev_chapter), class: "inline-flex items-center text-indigo-600 hover:text-indigo-800" do %>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+              </svg>
+              Previous: <%= prev_chapter.title %>
+            <% end %>
+          <% end %>
+        </div>
+        
+        <div>
+          <% if next_chapter %>
+            <%= link_to book_chapter_path(@book, next_chapter), class: "inline-flex items-center text-indigo-600 hover:text-indigo-800" do %>
+              Next: <%= next_chapter.title %>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+              </svg>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Current user ID for collaboration controller -->
+<div id="current-user-id" data-user-id="<%= current_user.id %>" class="hidden"></div>

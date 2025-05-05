@@ -1,0 +1,99 @@
+<div class="max-w-4xl mx-auto">
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-indigo-700">Access Control</h1>
+      <p class="text-gray-500">Manage who can access "<%= @book.title %>"</p>
+    </div>
+    
+    <%= link_to "Back to Book", book_path(@book), class: "bg-gray-100 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-200" %>
+  </div>
+
+  <div class="bg-white shadow-md rounded-lg p-6 mb-8">
+    <h2 class="text-xl font-bold text-indigo-700 mb-4">Current Access</h2>
+    
+    <div class="mb-6">
+      <div class="flex items-center p-3 bg-indigo-50 rounded-md">
+        <div class="flex-1">
+          <div class="font-medium"><%= @book.owner.username %> (you)</div>
+          <div class="text-sm text-gray-500">Owner</div>
+        </div>
+      </div>
+    </div>
+    
+    <% if @book_accesses.present? %>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            <% @book_accesses.each do |access| %>
+              <tr>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm font-medium text-gray-900"><%= access.user.username %></div>
+                  <div class="text-sm text-gray-500"><%= access.user.email %></div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full <%= access.role == 'editor' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800' %>">
+                    <%= access.role.capitalize %>
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <div class="flex space-x-2">
+                    <% if access.role == 'editor' %>
+                      <%= button_to "Make Reader", change_access_books_path(book_id: @book.id, user_id: access.user.id, role: 'reader'), method: :patch, class: "text-blue-600 hover:text-blue-900 bg-transparent border-none p-0 cursor-pointer" %>
+                    <% else %>
+                      <%= button_to "Make Editor", change_access_books_path(book_id: @book.id, user_id: access.user.id, role: 'editor'), method: :patch, class: "text-green-600 hover:text-green-900 bg-transparent border-none p-0 cursor-pointer" %>
+                    <% end %>
+                    
+                    <%= button_to "Revoke Access", revoke_access_books_path(book_id: @book.id, user_id: access.user.id), method: :delete, data: { confirm: "Are you sure you want to revoke access for this user?" }, class: "text-red-600 hover:text-red-900 bg-transparent border-none p-0 cursor-pointer" %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="text-gray-500">No users have been granted access yet.</p>
+    <% end %>
+  </div>
+
+  <div class="bg-white shadow-md rounded-lg p-6">
+    <h2 class="text-xl font-bold text-indigo-700 mb-4">Grant Access</h2>
+    
+    <% if @users.present? %>
+      <%= form_with(url: grant_access_books_path, method: :post, class: "space-y-4") do |form| %>
+        <%= form.hidden_field :book_id, value: @book.id %>
+        
+        <div>
+          <%= form.label :user_id, "Select User", class: "block text-sm font-medium text-gray-700" %>
+          <div class="mt-1">
+            <%= form.select :user_id, options_from_collection_for_select(@users, :id, :username), { include_blank: "Select a user" }, { class: "mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" } %>
+          </div>
+        </div>
+        
+        <div>
+          <%= form.label :role, "Role", class: "block text-sm font-medium text-gray-700" %>
+          <div class="mt-1">
+            <%= form.select :role, [["Reader", "reader"], ["Editor", "editor"]], {}, { class: "mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" } %>
+          </div>
+          <p class="mt-2 text-sm text-gray-500">
+            <strong>Reader:</strong> Can view the book but cannot make changes.<br>
+            <strong>Editor:</strong> Can view and edit the book content.
+          </p>
+        </div>
+        
+        <div class="flex justify-end">
+          <%= form.submit "Grant Access", class: "inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" %>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="text-gray-500">There are no more users to grant access to.</p>
+    <% end %>
+  </div>
+</div>

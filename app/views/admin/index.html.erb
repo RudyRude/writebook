@@ -1,0 +1,104 @@
+<div class="max-w-5xl mx-auto">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-indigo-700">Admin Dashboard</h1>
+    <p class="text-gray-500">System-wide administration for Writebook</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+    <div class="bg-white shadow-md rounded-lg p-6">
+      <h2 class="text-xl font-bold text-indigo-700 mb-4">System Overview</h2>
+      
+      <div class="grid grid-cols-2 gap-4">
+        <div class="bg-indigo-50 rounded-lg p-4">
+          <div class="text-sm font-medium text-indigo-500">Users</div>
+          <div class="text-2xl font-bold text-indigo-700"><%= @user_count %></div>
+        </div>
+        
+        <div class="bg-green-50 rounded-lg p-4">
+          <div class="text-sm font-medium text-green-500">Books</div>
+          <div class="text-2xl font-bold text-green-700"><%= @book_count %></div>
+        </div>
+        
+        <div class="bg-blue-50 rounded-lg p-4">
+          <div class="text-sm font-medium text-blue-500">Chapters</div>
+          <div class="text-2xl font-bold text-blue-700"><%= @chapter_count %></div>
+        </div>
+        
+        <div class="bg-purple-50 rounded-lg p-4">
+          <div class="text-sm font-medium text-purple-500">Storage Used</div>
+          <div class="text-2xl font-bold text-purple-700"><%= number_to_human_size(@storage_size) %></div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="bg-white shadow-md rounded-lg p-6">
+      <h2 class="text-xl font-bold text-indigo-700 mb-4">Quick Actions</h2>
+      
+      <div class="space-y-4">
+        <div>
+          <%= link_to admin_users_path, class: "flex items-center p-3 bg-gray-50 rounded-md hover:bg-gray-100" do %>
+            <div class="bg-indigo-100 p-2 rounded-md mr-3">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+            </div>
+            <div>
+              <div class="font-medium">Manage Users</div>
+              <div class="text-sm text-gray-500">View, edit, and manage user accounts</div>
+            </div>
+          <% end %>
+        </div>
+        
+        <div>
+          <%= link_to admin_books_path, class: "flex items-center p-3 bg-gray-50 rounded-md hover:bg-gray-100" do %>
+            <div class="bg-green-100 p-2 rounded-md mr-3">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+            </div>
+            <div>
+              <div class="font-medium">Manage Books</div>
+              <div class="text-sm text-gray-500">View and manage all books in the system</div>
+            </div>
+          <% end %>
+        </div>
+        
+        <div>
+          <%= link_to admin_system_info_path, class: "flex items-center p-3 bg-gray-50 rounded-md hover:bg-gray-100" do %>
+            <div class="bg-blue-100 p-2 rounded-md mr-3">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+              </svg>
+            </div>
+            <div>
+              <div class="font-medium">System Information</div>
+              <div class="text-sm text-gray-500">View detailed system information</div>
+            </div>
+          <% end %>
+        </div>
+        
+        <div>
+          <%= link_to admin_storage_stats_path, class: "flex items-center p-3 bg-gray-50 rounded-md hover:bg-gray-100" do %>
+            <div class="bg-purple-100 p-2 rounded-md mr-3">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+              </svg>
+            </div>
+            <div>
+              <div class="font-medium">Storage Statistics</div>
+              <div class="text-sm text-gray-500">View storage usage by book</div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white shadow-md rounded-lg p-6">
+    <h2 class="text-xl font-bold text-indigo-700 mb-4">Recent Activity</h2>
+    
+    <div class="text-center py-8 text-gray-500">
+      <p>Activity tracking will be implemented in a future update.</p>
+    </div>
+  </div>
+</div>

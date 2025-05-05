@@ -1,0 +1,233 @@
+<div class="container mt-4">
+  <h1>New Export</h1>
+  <h4 class="text-muted"><%= @book.title %></h4>
+  
+  <%= form_with(model: [@book, @export], local: true, class: 'mt-4') do |form| %>
+    <% if @export.errors.any? %>
+      <div class="alert alert-danger">
+        <h2><%= pluralize(@export.errors.count, "error") %> prohibited this export from being saved:</h2>
+        <ul>
+          <% @export.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+    
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="card-title mb-0">Export Options</h5>
+      </div>
+      <div class="card-body">
+        <div class="mb-3">
+          <%= form.label :format, class: 'form-label' %>
+          <%= form.select :format, @export_formats.map { |f| [f.upcase, f] }, 
+                         { include_blank: 'Select Format' }, 
+                         { class: 'form-select', id: 'export_format' } %>
+        </div>
+        
+        <div class="mb-3" id="template_selection">
+          <%= form.label :export_template_id, 'Use Template', class: 'form-label' %>
+          <%= form.select :export_template_id, 
+                         options_from_collection_for_select(@templates || [], :id, :name), 
+                         { include_blank: 'No Template (Use Default Settings)' }, 
+                         { class: 'form-select' } %>
+          
+          <div class="mt-2">
+            <%= link_to templates_book_exports_path(@book), class: 'btn btn-sm btn-outline-secondary' do %>
+              <i class="bi bi-gear"></i> Manage Templates
+            <% end %>
+            
+            <%= link_to new_template_book_exports_path(@book), class: 'btn btn-sm btn-outline-primary' do %>
+              <i class="bi bi-plus"></i> Create New Template
+            <% end %>
+          </div>
+        </div>
+        
+        <div id="format_settings">
+          <!-- Format-specific settings will be loaded here via JavaScript -->
+          <div id="html_settings" class="format-settings" style="display: none;">
+            <h5 class="mt-4">HTML Export Settings</h5>
+            <div class="mb-3">
+              <%= form.label :theme, 'Theme', class: 'form-label' %>
+              <%= form.select 'settings[theme]', 
+                             [['Default', 'default'], ['Dark', 'dark'], ['Sepia', 'sepia']], 
+                             { selected: 'default' }, 
+                             { class: 'form-select' } %>
+            </div>
+            
+            <div class="mb-3 form-check">
+              <%= form.check_box 'settings[include_toc]', { checked: true, class: 'form-check-input' } %>
+              <%= form.label 'settings[include_toc]', 'Include Table of Contents', class: 'form-check-label' %>
+            </div>
+            
+            <div class="mb-3 form-check">
+              <%= form.check_box 'settings[include_cover]', { checked: true, class: 'form-check-input' } %>
+              <%= form.label 'settings[include_cover]', 'Include Cover Page', class: 'form-check-label' %>
+            </div>
+            
+            <div class="mb-3 form-check">
+              <%= form.check_box 'settings[page_break_after_chapter]', { checked: true, class: 'form-check-input' } %>
+              <%= form.label 'settings[page_break_after_chapter]', 'Page Break After Each Chapter', class: 'form-check-label' %>
+            </div>
+            
+            <div class="mb-3 form-check">
+              <%= form.check_box 'settings[syntax_highlighting]', { checked: true, class: 'form-check-input' } %>
+              <%= form.label 'settings[syntax_highlighting]', 'Enable Syntax Highlighting for Code', class: 'form-check-label' %>
+            </div>
+            
+            <div class="mb-3 form-check">
+              <%= form.check_box 'settings[include_chapter_numbers]', { checked: true, class: 'form-check-input' } %>
+              <%= form.label 'settings[include_chapter_numbers]', 'Include Chapter Numbers', class: 'form-check-label' %>
+            </div>
+            
+            <div class="mb-3 form-check">
+              <%= form.check_box 'settings[include_assets]', { checked: true, class: 'form-check-input' } %>
+              <%= form.label 'settings[include_assets]', 'Include Assets (Images, etc.)', class: 'form-check-label' %>
+            </div>
+          </div>
+          
+          <div id="pdf_settings" class="format-settings" style="display: none;">
+            <h5 class="mt-4">PDF Export Settings</h5>
+            <div class="mb-3">
+              <%= form.label 'settings[page_size]', 'Page Size', class: 'form-label' %>
+              <%= form.select 'settings[page_size]', 
+                             [['A4', 'A4'], ['Letter', 'LETTER'], ['Legal', 'LEGAL']], 
+                             { selected: 'A4' }, 
+                             { class: 'form-select' } %>
+            </div>
+            
+            <div class="mb-3">
+              <%= form.label 'settings[orientation]', 'Orientation', class: 'form-label' %>
+              <%= form.select 'settings[orientation]', 
+                             [['Portrait', 'portrait'], ['Landscape', 'landscape']], 
+                             { selected: 'portrait' }, 
+                             { class: 'form-select' } %>
+            </div>
+            
+            <div class="mb-3">
+              <%= form.label 'settings[margin]', 'Margin', class: 'form-label' %>
+              <%= form.select 'settings[margin]', 
+                             [['1cm', '1cm'], ['2cm', '2cm'], ['2.5cm', '2.5cm'], ['3cm', '3cm']], 
+                             { selected: '2cm' }, 
+                             { class: 'form-select' } %>
+            </div>
+            
+            <div class="mb-3">
+              <%= form.label 'settings[font_family]', 'Font', class: 'form-label' %>
+              <%= form.select 'settings[font_family]', 
+                             [['Times-Roman', 'Times-Roman'], ['Helvetica', 'Helvetica'], ['Courier', 'Courier']], 
+                             { selected: 'Times-Roman' }, 
+                             { class: 'form-select' } %>
+            </div>
+            
+            <div class="mb-3">
+              <%= form.label 'settings[font_size]', 'Font Size', class: 'form-label' %>
+              <%= form.select 'settings[font_size]', 
+                             (8..16).map { |n| [n.to_s, n] }, 
+                             { selected: 12 }, 
+                             { class: 'form-select' } %>
+            </div>
+            
+            <div class="mb-3 form-check">
+              <%= form.check_box 'settings[include_toc]', { checked: true, class: 'form-check-input' } %>
+              <%= form.label 'settings[include_toc]', 'Include Table of Contents', class: 'form-check-label' %>
+            </div>
+            
+            <div class="mb-3 form-check">
+              <%= form.check_box 'settings[include_cover]', { checked: true, class: 'form-check-input' } %>
+              <%= form.label 'settings[include_cover]', 'Include Cover Page', class: 'form-check-label' %>
+            </div>
+            
+            <div class="mb-3 form-check">
+              <%= form.check_box 'settings[include_page_numbers]', { checked: true, class: 'form-check-input' } %>
+              <%= form.label 'settings[include_page_numbers]', 'Include Page Numbers', class: 'form-check-label' %>
+            </div>
+            
+            <div class="mb-3 form-check">
+              <%= form.check_box 'settings[include_chapter_numbers]', { checked: true, class: 'form-check-input' } %>
+              <%= form.label 'settings[include_chapter_numbers]', 'Include Chapter Numbers', class: 'form-check-label' %>
+            </div>
+          </div>
+          
+          <div id="epub_settings" class="format-settings" style="display: none;">
+            <h5 class="mt-4">EPUB Export Settings</h5>
+            <div class="mb-3">
+              <%= form.label 'settings[epub_version]', 'EPUB Version', class: 'form-label' %>
+              <%= form.select 'settings[epub_version]', 
+                             [['EPUB 3.0', '3.0'], ['EPUB 2.0', '2.0']], 
+                             { selected: '3.0' }, 
+                             { class: 'form-select' } %>
+            </div>
+            
+            <div class="mb-3">
+              <%= form.label 'settings[language]', 'Language', class: 'form-label' %>
+              <%= form.select 'settings[language]', 
+                             [['English', 'en'], ['Spanish', 'es'], ['French', 'fr'], ['German', 'de']], 
+                             { selected: 'en' }, 
+                             { class: 'form-select' } %>
+            </div>
+            
+            <div class="mb-3 form-check">
+              <%= form.check_box 'settings[include_toc]', { checked: true, class: 'form-check-input' } %>
+              <%= form.label 'settings[include_toc]', 'Include Table of Contents', class: 'form-check-label' %>
+            </div>
+            
+            <div class="mb-3 form-check">
+              <%= form.check_box 'settings[include_cover]', { checked: true, class: 'form-check-input' } %>
+              <%= form.label 'settings[include_cover]', 'Include Cover Page', class: 'form-check-label' %>
+            </div>
+            
+            <div class="mb-3 form-check">
+              <%= form.check_box 'settings[include_chapter_numbers]', { checked: true, class: 'form-check-input' } %>
+              <%= form.label 'settings[include_chapter_numbers]', 'Include Chapter Numbers', class: 'form-check-label' %>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <div class="d-flex justify-content-between">
+          <%= link_to 'Cancel', book_path(@book), class: 'btn btn-secondary' %>
+          <%= form.submit 'Create Export', class: 'btn btn-primary' %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const formatSelect = document.getElementById('export_format');
+    const formatSettings = document.querySelectorAll('.format-settings');
+    const templateSelection = document.getElementById('template_selection');
+    
+    // Show settings based on selected format
+    function showFormatSettings() {
+      // Hide all format settings
+      formatSettings.forEach(function(el) {
+        el.style.display = 'none';
+      });
+      
+      // Show settings for selected format
+      const format = formatSelect.value;
+      if (format) {
+        const settingsDiv = document.getElementById(format + '_settings');
+        if (settingsDiv) {
+          settingsDiv.style.display = 'block';
+        }
+        
+        // Show template selection if a format is selected
+        templateSelection.style.display = 'block';
+      } else {
+        // Hide template selection if no format is selected
+        templateSelection.style.display = 'none';
+      }
+    }
+    
+    // Initial setup
+    showFormatSettings();
+    
+    // Update when format changes
+    formatSelect.addEventListener('change', showFormatSettings);
+  });
+</script>

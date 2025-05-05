@@ -1,0 +1,167 @@
+<div class="max-w-5xl mx-auto" data-controller="collaboration" data-collaboration-book-id-value="<%= @book.id %>">
+  <!-- Collaboration status and notification elements -->
+  <div class="fixed bottom-4 right-4 z-50">
+    <div data-collaboration-target="notification" class="hidden bg-indigo-600 text-white px-4 py-2 rounded-md shadow-lg mb-2"></div>
+    <div class="text-xs text-gray-500 flex items-center justify-end">
+      <span>Collaboration: </span>
+      <span data-collaboration-target="status" class="ml-1 text-yellow-500">Connecting...</span>
+    </div>
+  </div>
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-indigo-700"><%= @book.title %></h1>
+      <p class="text-gray-500">
+        Owned by <%= @book.owner.username %> 
+        <% if @book.is_public? %>
+          <span class="ml-2 px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">Public</span>
+        <% else %>
+          <span class="ml-2 px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800">Private</span>
+        <% end %>
+      </p>
+    </div>
+    
+    <div class="flex space-x-2">
+      <% if @book.owner_id == current_user.id %>
+        <%= link_to "Edit Book", edit_book_path(@book), class: "bg-indigo-600 text-white px-3 py-1 rounded-md hover:bg-indigo-700" %>
+        <%= link_to "Manage Access", access_control_book_path(@book), class: "bg-blue-600 text-white px-3 py-1 rounded-md hover:bg-blue-700" %>
+        <%= link_to "Export Book", new_book_export_path(@book), class: "bg-green-600 text-white px-3 py-1 rounded-md hover:bg-green-700" %>
+      <% elsif @book.role_for(current_user) == :editor %>
+        <span class="px-2 py-1 text-sm rounded-full bg-green-100 text-green-800">Editor</span>
+        <%= link_to "Export Book", new_book_export_path(@book), class: "bg-green-600 text-white px-3 py-1 rounded-md hover:bg-green-700" %>
+      <% else %>
+        <span class="px-2 py-1 text-sm rounded-full bg-blue-100 text-blue-800">Reader</span>
+        <%= link_to "Export Book", new_book_export_path(@book), class: "bg-green-600 text-white px-3 py-1 rounded-md hover:bg-green-700" %>
+      <% end %>
+    </div>
+  </div>
+
+  <% if @book.description.present? %>
+    <div class="bg-white shadow-md rounded-lg p-6 mb-6">
+      <h2 class="text-lg font-semibold text-gray-700 mb-2">Description</h2>
+      <p class="text-gray-700"><%= @book.description %></p>
+    </div>
+  <% end %>
+  
+  <!-- Book Search -->
+  <div class="bg-white shadow-md rounded-lg p-4 mb-6">
+    <%= form_with url: search_index_path, method: :get, class: "flex gap-2" do |f| %>
+      <%= f.hidden_field :book_id, value: @book.id %>
+      <div class="flex-grow">
+        <%= f.text_field :q, placeholder: "Search in this book...", class: "w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+      </div>
+      <div>
+        <%= f.submit "Search", class: "px-6 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+    <div class="md:col-span-1">
+      <div class="bg-white shadow-md rounded-lg p-4 sticky top-4">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-lg font-semibold text-gray-700">Chapters</h2>
+          <% if @book.role_for(current_user) == :editor || @book.owner_id == current_user.id %>
+            <%= link_to new_book_chapter_path(@book), class: "text-indigo-600 hover:text-indigo-800" do %>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 3a1 1 0 00-1 1v5H4a1 1 0 100 2h5v5a1 1 0 102 0v-5h5a1 1 0 100-2h-5V4a1 1 0 00-1-1z" clip-rule="evenodd" />
+              </svg>
+            <% end %>
+          <% end %>
+        </div>
+        
+        <% if @chapters.present? %>
+          <ul class="divide-y">
+            <% @chapters.each do |chapter| %>
+              <li class="py-2">
+                <div class="flex justify-between items-center">
+                  <div class="flex-1">
+                    <%= link_to book_chapter_path(@book, chapter), class: "text-indigo-600 hover:underline block" do %>
+                      <span class="text-gray-500 mr-1"><%= chapter.position %>.</span>
+                      <%= chapter.title %>
+                    <% end %>
+                  </div>
+                  
+                  <% if @book.role_for(current_user) == :editor || @book.owner_id == current_user.id %>
+                    <div class="flex space-x-1">
+                      <%= button_to move_up_book_chapter_path(@book, chapter), method: :post, class: "text-gray-500 hover:text-gray-700", form_class: "inline", title: "Move Up" do %>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                          <path fill-rule="evenodd" d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z" clip-rule="evenodd" />
+                        </svg>
+                      <% end %>
+                      
+                      <%= button_to move_down_book_chapter_path(@book, chapter), method: :post, class: "text-gray-500 hover:text-gray-700", form_class: "inline", title: "Move Down" do %>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                          <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                      <% end %>
+                    </div>
+                  <% end %>
+                </div>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="text-gray-500 text-sm">No chapters yet.</p>
+        <% end %>
+        
+        <% if @book.role_for(current_user) == :editor || @book.owner_id == current_user.id %>
+          <div class="mt-4">
+            <%= link_to "Add Chapter", new_book_chapter_path(@book), class: "text-indigo-600 hover:underline text-sm" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    
+    <div class="md:col-span-3">
+      <div class="bg-white shadow-md rounded-lg p-6">
+        <% if @chapters.present? %>
+          <div class="prose max-w-none">
+            <h2 class="text-xl font-bold text-indigo-700 mb-4">Book Overview</h2>
+            <p class="mb-4">This book contains <%= pluralize(@chapters.count, 'chapter') %>.</p>
+            
+            <% if @book.last_edited_at.present? %>
+              <p class="text-gray-500 text-sm">Last edited <%= time_ago_in_words(@book.last_edited_at) %> ago</p>
+            <% end %>
+            
+            <div class="mt-6">
+              <h3 class="text-lg font-semibold mb-2">Table of Contents</h3>
+              <ol class="list-decimal list-inside">
+                <% @chapters.each do |chapter| %>
+                  <li class="mb-1">
+                    <%= link_to chapter.title, book_chapter_path(@book, chapter), class: "text-indigo-600 hover:underline" %>
+                  </li>
+                <% end %>
+              </ol>
+            </div>
+            
+            <% if @chapters.first.present? %>
+              <div class="mt-8">
+                <h3 class="text-lg font-semibold mb-2">Start Reading</h3>
+                <%= link_to "Begin with #{@chapters.first.title}", book_chapter_path(@book, @chapters.first), class: "bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 inline-block" %>
+              </div>
+            <% end %>
+            
+            <div class="mt-8">
+              <h3 class="text-lg font-semibold mb-2">Export Options</h3>
+              <p class="mb-4">Export this book in various formats for offline reading.</p>
+              <%= link_to "Export Book", new_book_export_path(@book), class: "bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 inline-block" %>
+              <%= link_to "Export History", exports_path, class: "text-green-600 hover:underline ml-4" %>
+            </div>
+          </div>
+        <% else %>
+          <div class="text-center py-8">
+            <h2 class="text-xl font-bold text-gray-700 mb-2">No Content Yet</h2>
+            <p class="text-gray-500 mb-6">This book doesn't have any chapters yet.</p>
+            
+            <% if @book.role_for(current_user) == :editor || @book.owner_id == current_user.id %>
+              <%= link_to "Create First Chapter", new_book_chapter_path(@book), class: "bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700" %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+      
+      <!-- Current user ID for collaboration controller -->
+      <div id="current-user-id" data-user-id="<%= current_user.id %>" class="hidden"></div>
+    </div>
+  </div>
+</div>

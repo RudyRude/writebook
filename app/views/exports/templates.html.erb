@@ -1,0 +1,94 @@
+<div class="container mt-4">
+  <h1>Export Templates</h1>
+  <h4 class="text-muted"><%= @book.title %></h4>
+  
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <% if params[:format].present? %>
+        <span class="badge bg-secondary"><%= params[:format].upcase %> Templates</span>
+        <%= link_to 'Show All Templates', templates_book_exports_path(@book), class: 'btn btn-sm btn-outline-secondary ms-2' %>
+      <% else %>
+        <span class="badge bg-secondary">All Templates</span>
+      <% end %>
+    </div>
+    
+    <div>
+      <%= link_to new_template_book_exports_path(@book), class: 'btn btn-primary' do %>
+        <i class="bi bi-plus"></i> New Template
+      <% end %>
+    </div>
+  </div>
+  
+  <% if @templates.blank? %>
+    <div class="alert alert-info">
+      <% if params[:format].present? %>
+        You don't have any <%= params[:format].upcase %> templates yet.
+      <% else %>
+        You don't have any export templates yet.
+      <% end %>
+    </div>
+  <% else %>
+    <div class="row">
+      <% @templates.each do |template| %>
+        <div class="col-md-6 col-lg-4 mb-4">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h5 class="card-title mb-0"><%= template.name %></h5>
+              <span class="badge bg-secondary"><%= template.format.upcase %></span>
+            </div>
+            <div class="card-body">
+              <% if template.description.present? %>
+                <p class="card-text"><%= template.description %></p>
+              <% end %>
+              
+              <% if template.is_default %>
+                <div class="alert alert-info">
+                  <small><i class="bi bi-star-fill"></i> Default template for <%= template.format.upcase %> exports</small>
+                </div>
+              <% end %>
+              
+              <% if template.settings.present? %>
+                <h6>Settings:</h6>
+                <ul class="small">
+                  <% template.settings.each do |key, value| %>
+                    <li><strong><%= key.humanize %>:</strong> <%= value.to_s.humanize %></li>
+                  <% end %>
+                </ul>
+              <% end %>
+            </div>
+            <div class="card-footer">
+              <div class="btn-group btn-group-sm">
+                <%= link_to new_book_export_path(@book, format: template.format, template_id: template.id), 
+                            class: 'btn btn-outline-primary' do %>
+                  <i class="bi bi-file-earmark-arrow-down"></i> Use
+                <% end %>
+                
+                <%= link_to destroy_template_book_exports_path(@book, template_id: template.id), 
+                            method: :delete,
+                            data: { confirm: 'Are you sure you want to delete this template?' },
+                            class: 'btn btn-outline-danger' do %>
+                  <i class="bi bi-trash"></i> Delete
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  
+  <div class="mt-4">
+    <h5>Filter by Format</h5>
+    <div class="btn-group">
+      <% @export_formats.each do |format| %>
+        <%= link_to format.upcase, templates_book_exports_path(@book, format: format), 
+                    class: "btn btn-outline-secondary #{params[:format] == format ? 'active' : ''}" %>
+      <% end %>
+    </div>
+  </div>
+  
+  <div class="mt-4">
+    <%= link_to 'Back to Book', book_path(@book), class: 'btn btn-secondary' %>
+    <%= link_to 'New Export', new_book_export_path(@book), class: 'btn btn-primary ms-2' %>
+  </div>
+</div>

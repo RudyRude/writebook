@@ -1,0 +1,96 @@
+<div class="max-w-5xl mx-auto">
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <div class="flex items-center">
+        <%= link_to admin_root_path, class: "text-indigo-600 hover:text-indigo-800 mr-2" do %>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+          </svg>
+        <% end %>
+        <h1 class="text-2xl font-bold text-indigo-700">Manage Books</h1>
+      </div>
+      <p class="text-gray-500">
+        View and manage all books in the system
+      </p>
+    </div>
+  </div>
+
+  <div class="bg-white shadow-md rounded-lg overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Book</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Owner</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Chapters</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Visibility</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Updated</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <% @books.each do |book| %>
+            <tr>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-sm font-medium text-indigo-600">
+                  <%= link_to book.title, book_path(book), class: "hover:underline" %>
+                </div>
+                <% if book.description.present? %>
+                  <div class="text-sm text-gray-500 truncate max-w-xs" title="<%= book.description %>">
+                    <%= book.description %>
+                  </div>
+                <% end %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-sm text-gray-900"><%= book.owner.username %></div>
+                <div class="text-xs text-gray-500"><%= book.owner.email %></div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <%= book.chapters.count %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full <%= book.is_public? ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' %>">
+                  <%= book.is_public? ? 'Public' : 'Private' %>
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <%= time_ago_in_words(book.last_edited_at || book.updated_at) %> ago
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                <div class="flex space-x-2">
+                  <%= link_to "View", book_path(book), class: "text-indigo-600 hover:text-indigo-900" %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="bg-white shadow-md rounded-lg p-6 mt-6">
+    <h2 class="text-xl font-bold text-indigo-700 mb-4">Book Statistics</h2>
+    
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="bg-indigo-50 rounded-lg p-4">
+        <div class="text-sm font-medium text-indigo-500">Total Books</div>
+        <div class="text-2xl font-bold text-indigo-700"><%= @books.count %></div>
+      </div>
+      
+      <div class="bg-green-50 rounded-lg p-4">
+        <div class="text-sm font-medium text-green-500">Public Books</div>
+        <div class="text-2xl font-bold text-green-700"><%= @books.count { |b| b.is_public? } %></div>
+      </div>
+      
+      <div class="bg-blue-50 rounded-lg p-4">
+        <div class="text-sm font-medium text-blue-500">Total Chapters</div>
+        <div class="text-2xl font-bold text-blue-700"><%= @books.sum { |b| b.chapters.count } %></div>
+      </div>
+      
+      <div class="bg-purple-50 rounded-lg p-4">
+        <div class="text-sm font-medium text-purple-500">Updated Today</div>
+        <div class="text-2xl font-bold text-purple-700"><%= @books.count { |b| (b.last_edited_at || b.updated_at)&.today? } %></div>
+      </div>
+    </div>
+  </div>
+</div>

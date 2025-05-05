@@ -1,0 +1,150 @@
+<div class="mb-8">
+  <h1 class="text-2xl font-bold mb-4">Search Results</h1>
+  
+  <div class="bg-white rounded-lg shadow p-6">
+    <%= form_with url: search_index_path, method: :get, class: "mb-6" do |f| %>
+      <div class="flex flex-col md:flex-row gap-4">
+        <div class="flex-grow">
+          <%= f.text_field :q, value: @query, placeholder: "Search books and chapters...", class: "w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+        </div>
+        
+        <div>
+          <%= f.submit "Search", class: "px-6 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+        </div>
+      </div>
+      
+      <div class="mt-4 flex flex-wrap gap-4">
+        <div>
+          <label class="font-medium">Search in:</label>
+          <div class="mt-1 flex gap-3">
+            <%= f.check_box :fields, { multiple: true, checked: @fields.include?(:title) }, "title", nil %>
+            <label>Titles</label>
+            
+            <%= f.check_box :fields, { multiple: true, checked: @fields.include?(:description) }, "description", nil %>
+            <label>Descriptions</label>
+            
+            <%= f.check_box :fields, { multiple: true, checked: @fields.include?(:content) }, "content", nil %>
+            <label>Content</label>
+          </div>
+        </div>
+        
+        <% if @book_id.present? && @book %>
+          <div>
+            <label class="font-medium">Searching in book:</label>
+            <div class="mt-1">
+              <%= link_to @book.title, book_path(@book), class: "text-indigo-600 hover:underline" %>
+              <%= link_to "Clear", search_index_path(q: @query), class: "ml-2 text-sm text-gray-500 hover:underline" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+    
+    <% if @query.present? %>
+      <div class="border-t pt-4">
+        <p class="text-gray-600 mb-4">Found <%= @total_count %> results for "<span class="font-medium"><%= @query %></span>"</p>
+        
+        <% if @total_count == 0 %>
+          <div class="bg-gray-50 rounded-md p-6 text-center">
+            <p class="text-gray-500">No results found. Try a different search term or adjust your filters.</p>
+          </div>
+        <% else %>
+          <% if @book_id.blank? && @results[:books].present? %>
+            <div class="mb-8">
+              <h2 class="text-xl font-semibold mb-3">Books</h2>
+              
+              <div class="space-y-4">
+                <% @results[:books].each do |book| %>
+                  <div class="bg-gray-50 rounded-md p-4 hover:bg-gray-100">
+                    <h3 class="text-lg font-medium">
+                      <%= link_to book.title, book_path(book), class: "text-indigo-600 hover:underline" %>
+                    </h3>
+                    
+                    <p class="text-gray-600 mt-1"><%= truncate(book.description, length: 150) %></p>
+                    
+                    <div class="mt-2 flex items-center gap-2">
+                      <span class="text-sm text-gray-500">Relevance: <%= book.normalized_relevance.round(1) %>%</span>
+                      <span class="text-sm text-gray-500">|</span>
+                      <%= link_to "Search within this book", search_index_path(q: @query, book_id: book.id), class: "text-sm text-indigo-600 hover:underline" %>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+          
+          <% if @results[:chapters].present? %>
+            <div>
+              <h2 class="text-xl font-semibold mb-3">
+                <% if @book_id.present? && @book %>
+                  Chapters in "<%= @book.title %>"
+                <% else %>
+                  Chapters
+                <% end %>
+              </h2>
+              
+              <div class="space-y-4">
+                <% @results[:chapters].each do |chapter| %>
+                  <% 
+                    book = Book.find_by(id: chapter[:book_id])
+                    chapter_obj = Chapter.find_by(id: chapter[:chapter_id])
+                    next unless book && chapter_obj
+                  %>
+                  
+                  <div class="bg-gray-50 rounded-md p-4 hover:bg-gray-100">
+                    <h3 class="text-lg font-medium">
+                      <%= link_to chapter[:title], book_chapter_path(book, chapter_obj), class: "text-indigo-600 hover:underline" %>
+                    </h3>
+                    
+                    <% if @book_id.blank? %>
+                      <p class="text-sm text-gray-500 mt-1">
+                        From book: <%= link_to book.title, book_path(book), class: "text-indigo-600 hover:underline" %>
+                      </p>
+                    <% end %>
+                    
+                    <% if chapter[:snippet].present? %>
+                      <div class="mt-2 p-3 bg-white rounded border text-gray-700">
+                        <%= raw chapter[:snippet] %>
+                      </div>
+                    <% end %>
+                    
+                    <div class="mt-2 flex items-center gap-2">
+                      <span class="text-sm text-gray-500">Relevance: <%= chapter[:normalized_relevance].round(1) %>%</span>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+          
+          <!-- Pagination -->
+          <% if @total_pages > 1 %>
+            <div class="mt-8 flex justify-center">
+              <div class="flex items-center gap-2">
+                <% if @has_prev %>
+                  <%= link_to search_index_path(q: @query, page: @page - 1, book_id: @book_id, fields: params[:fields]), class: "px-3 py-1 border rounded hover:bg-gray-100" do %>
+                    &laquo; Previous
+                  <% end %>
+                <% else %>
+                  <span class="px-3 py-1 border rounded text-gray-400">&laquo; Previous</span>
+                <% end %>
+                
+                <span class="px-3 py-1">
+                  Page <%= @page %> of <%= @total_pages %>
+                </span>
+                
+                <% if @has_next %>
+                  <%= link_to search_index_path(q: @query, page: @page + 1, book_id: @book_id, fields: params[:fields]), class: "px-3 py-1 border rounded hover:bg-gray-100" do %>
+                    Next &raquo;
+                  <% end %>
+                <% else %>
+                  <span class="px-3 py-1 border rounded text-gray-400">Next &raquo;</span>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>
